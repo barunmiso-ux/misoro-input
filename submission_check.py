@@ -25,6 +25,7 @@ import requests
 from case_sheet_writer import _svc
 from export_parser import week_label
 import week_rule
+import config
 
 CONFIG_SHEET = "1uTkikVDCUfVry6l-GX2L8yvlhRSVFdUtEwlubrhpZLk"  # 지점설정·휴진관리(일일보고 앱스스크립트와 동일)
 APP_URL = "https://misoro-stats.streamlit.app"  # 주간통계 자동입력 앱 (배포 시 이 슬러그로)
@@ -131,6 +132,8 @@ def check(week_tabs, commit: bool = False):
     print(f"대상 주: {', '.join(week_tabs)}  ({'실발송' if commit else 'DRY-RUN'})\n")
 
     for name, sid in BRANCH_SHEETS.items():
+        if name in config.CLOSED_BRANCHES:   # 폐점 지점은 검사·발송 안 함
+            continue
         try:
             meta = sh.get(spreadsheetId=sid, fields="sheets(properties(title))").execute()
             existing = {s["properties"]["title"] for s in meta.get("sheets", [])}

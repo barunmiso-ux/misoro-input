@@ -537,8 +537,14 @@ def main():
 
     branch = _branch_from_url()
     if not branch:
-        branch = st.selectbox("지점 선택", list(BRANCH_SHEETS.keys()),
-                              index=list(BRANCH_SHEETS.keys()).index(PILOT_DEFAULT))
+        # 종료 지점(_기준_지점)은 선택지에서 뺀다(시트·지난 기록은 그대로). 2026-12-14
+        try:
+            import branch_ref as _br
+            _opts = [b for b in BRANCH_SHEETS if b not in _br.closed()]
+        except Exception:
+            _opts = list(BRANCH_SHEETS.keys())
+        branch = st.selectbox("지점 선택", _opts,
+                              index=_opts.index(PILOT_DEFAULT) if PILOT_DEFAULT in _opts else 0)
     if branch not in BRANCH_SHEETS:
         st.error(f"'{branch}' 지점 시트가 아직 등록되지 않았습니다. 관리자에게 문의하세요.")
         st.stop()

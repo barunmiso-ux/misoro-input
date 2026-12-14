@@ -23,7 +23,7 @@ from submission_check import load_webhooks, send_jandi, _svc, CONFIG_SHEET
 
 HOMEWORK_TAB = config.HOMEWORK_TAB
 APP_URL = "https://misoro-input.streamlit.app"
-BRANCHES = config.ALL_BRANCHES                       # 9지점(부산 제외)
+BRANCHES = config.OPEN_BRANCHES                      # 운영 지점만(부산 탈퇴·영등포 폐점 제외)
 START_DATE = datetime.date(2026, 7, 20)              # 알림 시작(다음주 월요일)
 
 # 카페숙제체크 컬럼: 0날짜 1지점 2칼럼카페 3칼럼홈페 4게시글 5댓글수 6댓글URL 7입력자 8기록시각 9상담답변

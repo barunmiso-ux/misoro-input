@@ -16,6 +16,12 @@ ALL_BRANCHES = [
     "영등포", "인천", "전주", "천안", "평택",
 ]
 
+# 폐점 지점: 자동 발송·미보고 집계에서 제외 (과거 데이터·시트는 그대로). 2026-12-12 원장 지시.
+#   2026-12-14~ 지점 상태는 주 시트 `_기준_지점` 탭이 원천(branch_ref, 못 읽으면 캐시·내장 목록).
+import branch_ref as _br
+CLOSED_BRANCHES = _br.LazySet(_br.closed)
+OPEN_BRANCHES = _br.LazySet(lambda: [b for b in ALL_BRANCHES if b not in _br.closed()])
+
 # PoC 단계: 분당만 실제 운영. (검증 후 ALL_BRANCHES 로 확장)
 ACTIVE_BRANCHES = ["분당"]
 

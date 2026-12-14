@@ -107,7 +107,11 @@ def main():
     print(f"대상 주차 탭: {', '.join(week_tabs)}  ({'실생성' if args.commit else 'DRY-RUN'})\n")
 
     sh = _svc()
+    import branch_ref as _br
+    _closed = _br.closed()                       # 종료 지점은 새 주차 탭을 만들지 않음(2026-12-14)
     for name, sid in BRANCH_SHEETS.items():
+        if name in _closed:
+            continue
         for week_tab in week_tabs:
             try:
                 print(f"[{name}] {week_tab}: {ensure_week_tab(sh, sid, week_tab, dry_run=not args.commit)}")
