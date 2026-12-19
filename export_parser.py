@@ -195,6 +195,7 @@ PAID_OUTCOMES = ("한약결제", "약침결제", "첩약보험")
 # 유입경로 '타지점이관' = 타 지점서 치료받다 이관된 환자. 마케팅 신규 아님 + 이미 치료 중.
 # → 특화 전환율 분모·분자에서 제외(그냥감처럼). 매출은 OKTAS결산에 자동 포함되므로 지점 실적엔 반영.
 TRANSFER_ROUTE = "타지점이관"
+TRANSFER_ROUTES = {"타지점이관", "타지점 이관", "이관"}   # 2026-12-19 입력용 짧은 말 「이관」 추가
 
 # 표준 어휘(정확일치) — 이 값 아니면 '비표준=교정필요'로 표시(흡수는 하되 교정 유도)
 STANDARD_TREATMENTS = {"한약1달", "한약3달", "한약6달", "한약12달", "약침패키지",
@@ -352,8 +353,8 @@ def parse_export(path: str) -> dict:
     # 타지점이관 = 마케팅 신규 아님 + 이미 치료 중 → 전환율 분모·분자 둘 다에서 제외.
     # (그 이관자 결제 매출은 OKTAS 결산 총진료비에 자동 포함되므로 지점 실적엔 반영됨.)
     teukhwa_all = [p for p in patients if p.disease_group in ("피부", "호흡기")]
-    teukhwa_transfer = [p for p in teukhwa_all if p.inflow == TRANSFER_ROUTE]
-    teukhwa = [p for p in teukhwa_all if p.inflow != TRANSFER_ROUTE]
+    teukhwa_transfer = [p for p in teukhwa_all if (p.inflow or "").strip() in TRANSFER_ROUTES]
+    teukhwa = [p for p in teukhwa_all if (p.inflow or "").strip() not in TRANSFER_ROUTES]
     teukhwa_seen = [p for p in teukhwa if p.outcome != "그냥감"]   # 진료 본 특화초진(이관 제외)
     teukhwa_geunjang = len(teukhwa) - len(teukhwa_seen)           # 진료 전 이탈(그냥감)
     teukhwa_paid = sum(1 for p in teukhwa_seen if p.outcome in PAID_OUTCOMES)

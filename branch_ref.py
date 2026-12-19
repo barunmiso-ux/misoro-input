@@ -21,7 +21,7 @@ CACHE = os.path.join(HERE, "_기준_지점_cache.json")
 FALLBACK = {
     "분당": {"상태": "운영"}, "수원": {"상태": "운영"}, "대전": {"상태": "운영"}, "천안": {"상태": "운영"},
     "평택": {"상태": "운영"}, "안산": {"상태": "운영"}, "전주": {"상태": "운영"}, "인천": {"상태": "운영"},
-    "안양": {"상태": "예정", "시작일": "2027-01-02"},
+    "안양": {"상태": "예정", "시작일": "2026-12-28"},
     "영등포": {"상태": "종료", "종료일": "2026-12"},
     "부산": {"상태": "종료", "종료일": "2026-07"},
 }
@@ -93,12 +93,24 @@ def _ym(s):
     return f"{m.group(1)}-{m.group(2)}" if m else ""
 
 
+def _start_ym(s):
+    """시작일 → 첫 집계 달. 15일 이후 개원이면 다음 달부터 센다(2026-12-19 원장 결정, 안양 12/28 개원 → 2027-01).
+    날짜 없이 'YYYY-MM' 만 적혀 있으면 그 달."""
+    m = re.match(r"(\d{4})-(\d{2})(?:-(\d{2}))?", str(s or ""))
+    if not m:
+        return ""
+    y, mo = int(m.group(1)), int(m.group(2))
+    if m.group(3) and int(m.group(3)) >= 15:
+        y, mo = (y + 1, 1) if mo == 12 else (y, mo + 1)
+    return f"{y:04d}-{mo:02d}"
+
+
 def in_service(branch: str, ym: str) -> bool:
     """ym('YYYY-MM') 달에 그 지점을 집계·화면에 넣는가. 표에 없는 지점은 넣는다."""
     s = load().get(branch)
     if not s:
         return True
-    start, end = _ym(s.get("시작일")), _ym(s.get("종료일"))
+    start, end = _start_ym(s.get("시작일")), _ym(s.get("종료일"))
     if s["상태"] == "종료" and (not end or ym >= end):
         return False
     if start and ym < start:
@@ -114,8 +126,8 @@ def closed() -> set:
 
 
 def months_since_open(branch: str, ym: str):
-    """시작일 달을 1로 센 개월 수. 시작일이 없으면 None."""
-    start = _ym((load().get(branch) or {}).get("시작일"))
+    """첫 집계 달(시작일 15일 이후면 다음 달)을 1로 센 개월 수. 시작일이 없으면 None."""
+    start = _start_ym((load().get(branch) or {}).get("시작일"))
     if not start:
         return None
     y1, m1 = map(int, start.split("-"))
