@@ -28,8 +28,11 @@ BRANCH_SHEETS = {
     "평택": "1pOHJZ8_3eQyXXEGQ31MOwt5kWtcbqAAv9oQxMDDEaVI",
     "인천": "1KW1KjaBZ8RZJtoANDwqb21NB1uNOere4iRaVxsE21ko",
     "영등포": "1cq_34IETdHTyD-FLe_lHJdK52o88rEEQuOOvp7uWk4I",
-    "대전": "1rBCCeB8S-NJ9z2ApHGyXhVK_NScoYHauSYZBOl1KQ0c",
+    "대전": "1rBCCeB8S-NJ9z2ApHGyXhVK_NScoYHauSYZBOl1KQ0c", "안양": "1kQ04kYp8LDvMvrsh1iApJi_gUIrbKAIGr8ul4D9Vbkk",
 }
+# 안양(2026-12-28 개원) — 주차 탭 생성: 2026-12-28 전에는 넣지 않음. 지점 집계는 2027-01부터(branch_ref, 2026-12-21).
+if __import__("datetime").date.today().isoformat() < "2026-12-28":
+    BRANCH_SHEETS.pop("안양", None)
 
 
 def week_tab_name(d: datetime.date) -> str:
